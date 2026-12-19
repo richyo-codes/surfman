@@ -693,6 +693,20 @@ impl Device {
         }
     }
 
+    /// Returns the DXGI share handle of the surface currently bound to `context`.
+    ///
+    /// This is the handle another context/process can import (for example via
+    /// `eglCreatePbufferFromClientBuffer` with `EGL_D3D_TEXTURE_2D_SHARE_HANDLE_ANGLE`)
+    /// to sample the surface's contents without a CPU round-trip. Returns `None`
+    /// when no surface is bound, or when the bound surface does not expose a share
+    /// handle (e.g. a window surface). Windows/ANGLE only.
+    pub fn context_share_handle(&self, context: &Context) -> Option<winapi::um::winnt::HANDLE> {
+        match context.framebuffer {
+            Framebuffer::Surface(ref surface) => surface.share_handle(),
+            Framebuffer::None | Framebuffer::External(_) => None,
+        }
+    }
+
     /// Given a context, returns its underlying EGL context and attached surfaces.
     pub fn native_context(&self, context: &Context) -> NativeContext {
         let (egl_draw_surface, egl_read_surface) = match context.framebuffer {
